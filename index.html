@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatMats - Teu Assistente</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+  body{background:#0f172a;color:white;display:flex;flex-direction:column;height:100vh}
+  header{background:#1e293b;padding:15px;text-align:center;font-weight:bold;font-size:18px;border-bottom:1px solid #334155}
+  header span{color:#22c55e}
+  #chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:85%;padding:10px 14px;border-radius:15px;line-height:1.4;font-size:15px}
+  .user{background:#22c55e;color:#000;align-self:flex-end;border-bottom-right-radius:5px}
+  .bot{background:#1e293b;align-self:flex-start;border-bottom-left-radius:5px;border:1px solid #334155}
+  #form{display:flex;gap:8px;padding:12px;background:#1e293b}
+  input{flex:1;padding:12px;border-radius:25px;border:none;outline:none;background:#0f172a;color:white}
+  button{padding:12px 18px;border-radius:25px;border:none;background:#22c55e;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<header>Chat<span>Mats</span> 🤖</header>
+<div id="chat">
+  <div class="msg bot">Olá! Eu sou o ChatMats. Pergunta-me qualquer coisa 👇</div>
+</div>
+<form id="form">
+  <input id="input" placeholder="Escreve a tua pergunta..." autocomplete="off" required />
+  <button type="submit">Enviar</button>
+</form>
+<script>
+const chat = document.getElementById('chat');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if(!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  const loading = addMsg('A pensar...', 'bot');
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ message: text })
+    });
+    const data = await res.json();
+    loading.textContent = data.reply || 'Sem resposta, tenta de novo.';
+  } catch(err) {
+    loading.textContent = 'Erro de ligação. Verifica a chave na Vercel.';
+  }
+});
+function addMsg(t, cls){
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = t;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+</script>
+</body>
+</html>
